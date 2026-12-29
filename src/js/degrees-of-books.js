@@ -9,6 +9,7 @@ import {
   loadGoodreadsBooks,
   searchBooksByTitle,
 } from "./load-and-search-books.js";
+import { suggestBooksWhileTyping } from "./suggest-books-while-typing.js";
 
 const loadingMessage = document.querySelector("#loadingMessage");
 const searchForm = document.querySelector("#searchForm");
@@ -48,6 +49,9 @@ try {
   loadingMessage.textContent = "The books could not be loaded.";
   throw error;
 }
+
+suggestBooksWhileTyping(startBookTitle);
+suggestBooksWhileTyping(endBookTitle);
 
 loadingMessage.hidden = true;
 searchForm.hidden = false;

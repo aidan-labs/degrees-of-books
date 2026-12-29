@@ -39,3 +39,35 @@
   width: 100%;
   font-size: 1rem;
 }
+
+/* Awesomplete puts each search box in an element with this class */
+.awesomplete {
+  display: block;
+  margin-bottom: 0.5rem;
+}
+
+/* Scrolls the suggestions */
+.awesomplete ul {
+  max-height: 40dvh;
+  overflow-y: auto;
+  border: 1px solid gray;
+}
+
+.book-suggestion {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.25rem;
+}
+
+.book-suggestion:hover,
+.book-suggestion[aria-selected="true"] {
+  background: lightgray;
+}
+
+.book-cover {
+  flex: none;
+  width: 2.5rem;
+  height: 3.75rem;
+  object-fit: contain;
+}
