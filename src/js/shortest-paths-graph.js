@@ -4,11 +4,14 @@
  * https://github.com/vasturiano/force-graph
  */
 
+import { chooseShortestPathThroughBook } from "./find-shortest-paths.js";
+
 const NARROWEST_WIDTH_FROM_LEFT_TO_RIGHT = 600;
 
 const graphElement = document.querySelector("#shortestPathsGraph");
 const forceGraph = new ForceGraph(graphElement);
 let shortestPaths = { degrees: 0, books: [], connections: [] };
+let chosenPath = [];
 let layout;
 
 /**
@@ -18,6 +21,10 @@ let layout;
  */
 export function showShortestPathsGraph(newShortestPaths) {
   shortestPaths = newShortestPaths;
+  chosenPath = chooseShortestPathThroughBook(
+    shortestPaths.books[0],
+    shortestPaths.connections,
+  );
   showWholeGraph();
 }
 
@@ -72,6 +79,14 @@ function positionBooks() {
     return margin + book.degreesFromStart * distanceBetweenDegrees;
   }
 
+  function choosePathStrength(book) {
+    if (chosenPath.includes(book)) {
+      return 0.7;
+    }
+
+    return 0.05;
+  }
+
   // Keeps every book on the screen
   // https://gist.github.com/mbostock/1129492
   function keepBooksOnScreen() {
@@ -87,20 +102,20 @@ function positionBooks() {
   }
 
   // One force pulls each book to the layer of its degrees
-  // The other pulls the books to the middle
+  // The other pulls the chosen path into a line, with space for titles on a phone
   // https://d3js.org/d3-force/position
   let layerForce = d3.forceX(findLayerPosition);
-  let middleForce = d3.forceY(height / 2);
+  let chosenPathForce = d3.forceY(height / 2);
 
   if (isTall) {
     layerForce = d3.forceY(findLayerPosition);
-    middleForce = d3.forceX(width / 2);
+    chosenPathForce = d3.forceX(width / 3);
   }
 
   layerForce.strength(1);
-  middleForce.strength(0.05);
+  chosenPathForce.strength(choosePathStrength);
   forceGraph.d3Force("layer", layerForce);
-  forceGraph.d3Force("middle", middleForce);
+  forceGraph.d3Force("chosen-path", chosenPathForce);
   forceGraph.d3Force("screen", keepBooksOnScreen);
 
   // Pushes the books apart
@@ -136,10 +151,90 @@ function keepBetween(number, minimum, maximum) {
   return Math.max(minimum, Math.min(maximum, number));
 }
 
+/**
+ * Chooses the color of a book.
+ *
+ * @param {object} book A book on the graph.
+ * @returns {string} Black on the chosen path, or else gray.
+ */
+function chooseBookColor(book) {
+  if (chosenPath.includes(book)) {
+    return "#000000";
+  }
+
+  return "#aaaaaa";
+}
+
+/**
+ * Chooses the size of a book.
+ *
+ * https://github.com/vasturiano/force-graph#node-styling
+ *
+ * @param {object} book A book on the graph.
+ * @returns {number} Larger for the start and end books.
+ */
+function chooseBookSize(book) {
+  const isStartOrEnd =
+    book.degreesFromStart === 0 ||
+    book.degreesFromStart === shortestPaths.degrees;
+
+  if (isStartOrEnd) {
+    // A radius of 7 pixels
+    return (7 / 4) ** 2;
+  }
+
+  return 1;
+}
+
+/**
+ * Finds out if a connection is on the chosen path.
+ *
+ * @param {object} connection A connection on the graph.
+ * @returns {boolean} True if both of its books are.
+ */
+function isOnChosenPath(connection) {
+  return (
+    chosenPath.includes(connection.source) &&
+    chosenPath.includes(connection.target)
+  );
+}
+
+/**
+ * Chooses the color of a connection.
+ *
+ * @param {object} connection A connection on the graph.
+ * @returns {string} Black on the chosen path, or else light gray.
+ */
+function chooseConnectionColor(connection) {
+  if (isOnChosenPath(connection)) {
+    return "#000000";
+  }
+
+  return "#dddddd";
+}
+
+/**
+ * Chooses the width of a connection.
+ *
+ * @param {object} connection A connection on the graph.
+ * @returns {number} The width in pixels.
+ */
+function chooseConnectionWidth(connection) {
+  if (isOnChosenPath(connection)) {
+    return 2;
+  }
+
+  return 1;
+}
+
 forceGraph.minZoom(0.5);
 forceGraph.maxZoom(8);
 forceGraph.d3Force("center", null);
 forceGraph.cooldownTicks(300);
+forceGraph.nodeColor(chooseBookColor);
+forceGraph.nodeVal(chooseBookSize);
+forceGraph.linkColor(chooseConnectionColor);
+forceGraph.linkWidth(chooseConnectionWidth);
 
 // Shows the graph again when its size changes
 const resizeObserver = new ResizeObserver(showWholeGraph);

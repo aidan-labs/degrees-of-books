@@ -187,3 +187,64 @@ function followPathsBack(search, meetingBooks) {
 
   return { books: books, connections: connections };
 }
+
+/**
+ * Follows the connections from one book back to the start and on to the end.
+ *
+ * Any book on the graph works, because each one is on a shortest path.
+ *
+ * @param {object} book The book that the path has to go through.
+ * @param {object[]} connections From findShortestPaths.
+ * @returns {object[]} The books on the path, from the start to the end.
+ */
+export function chooseShortestPathThroughBook(book, connections) {
+  const path = [book];
+  let previousBook = findPreviousBook(book, connections);
+  let nextBook = findNextBook(book, connections);
+
+  while (previousBook) {
+    path.unshift(previousBook);
+    previousBook = findPreviousBook(previousBook, connections);
+  }
+
+  while (nextBook) {
+    path.push(nextBook);
+    nextBook = findNextBook(nextBook, connections);
+  }
+
+  return path;
+}
+
+/**
+ * Finds a book that is one degree closer to the start.
+ *
+ * @param {object} book A book on the graph.
+ * @param {object[]} connections From findShortestPaths.
+ * @returns {object | null} The book, or null at the start.
+ */
+function findPreviousBook(book, connections) {
+  for (const connection of connections) {
+    if (connection.target === book) {
+      return connection.source;
+    }
+  }
+
+  return null;
+}
+
+/**
+ * Finds a book that is one degree closer to the end.
+ *
+ * @param {object} book A book on the graph.
+ * @param {object[]} connections From findShortestPaths.
+ * @returns {object | null} The book, or null at the end.
+ */
+function findNextBook(book, connections) {
+  for (const connection of connections) {
+    if (connection.source === book) {
+      return connection.target;
+    }
+  }
+
+  return null;
+}
