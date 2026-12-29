@@ -63,7 +63,7 @@ function showBooksInWebAddress() {
 
   startBookTitle.value = startBook.title;
   endBookTitle.value = endBook.title;
-  document.title = `${startBook.title} → ${endBook.title}`;
+  document.title = `${startBook.title} to ${endBook.title}`;
   const shortestPaths = findShortestPaths(startBook, endBook);
 
   if (!shortestPaths) {
