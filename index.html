@@ -12,12 +12,17 @@
     <!-- https://github.com/nudeui/awesomplete -->
     <link
       rel="stylesheet"
-      href="hhttps://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.7/awesomplete.base.css"
+      href="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.7/awesomplete.base.css"
     />
     <link rel="stylesheet" href="src/css/degrees-of-books.css" />
     <script
       defer
       src="https://cdnjs.cloudflare.com/ajax/libs/awesomplete/1.1.7/awesomplete.min.js"
+    ></script>
+    <!-- https://github.com/vasturiano/force-graph -->
+    <script
+      defer
+      src="https://cdn.jsdelivr.net/npm/force-graph@1.52.1/dist/force-graph.min.js"
     ></script>
 
     <!-- https://webawesome.com/docs/components/spinner/ -->
@@ -37,9 +42,9 @@
 
     <div id="loadingMessage">
       <p>
-        <wa-spinner class="loading-spinner"></wa-spinner> Loading half a million
-        books.
+        <wa-spinner class="loading-spinner"></wa-spinner>
       </p>
+      <p>Loading half a million books.</p>
       <p>This can take a few minutes.</p>
     </div>
 
@@ -62,6 +67,8 @@
     </form>
 
     <p><output id="statusMessage"></output></p>
+
+    <div id="shortestPathsGraph" class="shortest-paths-graph" hidden></div>
 
     <dialog id="aboutDialog">
       <p>Two books are connected when Goodreads lists them as similar.</p>

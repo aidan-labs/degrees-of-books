@@ -1,5 +1,5 @@
 /**
- * Connects the search form to the books and the shortest paths.
+ * Connects the search form to the books, the shortest paths, and the graph.
  *
  * https://google.github.io/styleguide/jsguide.html
  */
@@ -9,6 +9,7 @@ import {
   loadGoodreadsBooks,
   searchBooksByTitle,
 } from "./load-and-search-books.js";
+import { showShortestPathsGraph } from "./shortest-paths-graph.js";
 import { findShortestPaths } from "./find-shortest-paths.js";
 import { suggestBooksWhileTyping } from "./suggest-books-while-typing.js";
 
@@ -18,6 +19,8 @@ const startBookTitle = document.querySelector("#startBookTitle");
 const endBookTitle = document.querySelector("#endBookTitle");
 const aboutButton = document.querySelector("#aboutButton");
 const aboutDialog = document.querySelector("#aboutDialog");
+const statusMessage = document.querySelector("#statusMessage");
+const shortestPathsGraph = document.querySelector("#shortestPathsGraph");
 
 /**
  * Shows how many degrees apart the two books are.
@@ -47,6 +50,7 @@ function showBooksInWebAddress() {
   const webAddressParameters = new URLSearchParams(location.search);
   const startBook = goodreadsBooks.get(webAddressParameters.get("start"));
   const endBook = goodreadsBooks.get(webAddressParameters.get("end"));
+  shortestPathsGraph.hidden = true;
 
   if (!startBook || !endBook) {
     searchForm.reset();
@@ -66,6 +70,8 @@ function showBooksInWebAddress() {
   }
 
   showDegreesApart(startBook, endBook, shortestPaths.degrees);
+  shortestPathsGraph.hidden = false;
+  showShortestPathsGraph(shortestPaths);
 }
 
 /**
