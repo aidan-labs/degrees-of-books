@@ -24,6 +24,11 @@
   text-decoration: none;
 }
 
+.loading-spinner {
+  --indicator-color: black;
+  --track-color: lightgray;
+}
+
 .search-form {
   max-width: 40rem;
 }

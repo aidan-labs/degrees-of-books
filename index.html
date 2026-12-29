@@ -10,6 +10,12 @@
     />
     <title>Degrees of Books</title>
     <link rel="stylesheet" href="src/css/degrees-of-books.css" />
+    <!-- https://webawesome.com/docs/components/spinner/ -->
+    <script
+      type="module"
+      src="https://ka-f.webawesome.com/webawesome@3.16.0/components/spinner/spinner.js"
+    ></script>
+    <script type="module" src="src/js/degrees-of-books.js"></script>
   </head>
   <body class="page">
     <header class="page-header">
@@ -18,10 +24,19 @@
       </h1>
     </header>
 
+    <div id="loadingMessage">
+      <p>
+        <wa-spinner class="loading-spinner"></wa-spinner> Loading half a million
+        books.
+      </p>
+      <p>This can take a few minutes.</p>
+    </div>
+
     <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/autocorrect -->
     <form
       id="searchForm"
       class="search-form"
+      hidden
       autocapitalize="off"
       autocomplete="off"
       autocorrect="off"
@@ -34,5 +49,7 @@
       <input id="endBookTitle" class="search-box" type="search" required />
       <button>Connect</button>
     </form>
+
+    <p><output id="statusMessage"></output></p>
   </body>
 </html>
