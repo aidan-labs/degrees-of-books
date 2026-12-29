@@ -4,9 +4,12 @@
  * https://github.com/vasturiano/force-graph
  */
 
+const NARROWEST_WIDTH_FROM_LEFT_TO_RIGHT = 600;
+
 const graphElement = document.querySelector("#shortestPathsGraph");
 const forceGraph = new ForceGraph(graphElement);
 let shortestPaths = { degrees: 0, books: [], connections: [] };
+let layout;
 
 /**
  * Shows every shortest path between two books.
@@ -19,7 +22,7 @@ export function showShortestPathsGraph(newShortestPaths) {
 }
 
 /**
- * Draws the books in the size of the element.
+ * Positions the books, and undoes any zooming and moving.
  */
 function showWholeGraph() {
   // The element has no size while it is hidden
@@ -27,16 +30,116 @@ function showWholeGraph() {
     return;
   }
 
-  forceGraph.width(graphElement.clientWidth);
-  forceGraph.height(graphElement.clientHeight);
+  positionBooks();
+  // If this is exactly 1 force-graph zooms by itself
+  forceGraph.zoom(1.0001);
+  forceGraph.centerAt(layout.width / 2, layout.height / 2);
+}
+
+/**
+ * Positions the books with forces, in the size of the element.
+ *
+ * A force-directed graph.
+ */
+function positionBooks() {
+  const width = graphElement.clientWidth;
+  const height = graphElement.clientHeight;
+
+  // On a phone the titles do not fit next to each other
+  const isTall = height > width || width < NARROWEST_WIDTH_FROM_LEFT_TO_RIGHT;
+  let longerSide = width;
+  let shorterSide = height;
+  // Leaves space for the titles of the start and end books
+  let margin = 100;
+
+  if (isTall) {
+    longerSide = height;
+    shorterSide = width;
+    margin = 24;
+  }
+
+  // The same book twice is 0 degrees apart
+  const distanceBetweenDegrees =
+    (longerSide - 2 * margin) / Math.max(shortestPaths.degrees, 1);
+  layout = {
+    width: width,
+    height: height,
+    isTall: isTall,
+    distanceBetweenDegrees: distanceBetweenDegrees,
+  };
+
+  function findLayerPosition(book) {
+    return margin + book.degreesFromStart * distanceBetweenDegrees;
+  }
+
+  // Keeps every book on the screen
+  // https://gist.github.com/mbostock/1129492
+  function keepBooksOnScreen() {
+    for (const book of shortestPaths.books) {
+      if (isTall) {
+        book.x = keepBetween(book.x, 8, width - 8);
+        book.y = keepBetween(book.y, margin, height - margin);
+      } else {
+        book.x = keepBetween(book.x, margin, width - margin);
+        book.y = keepBetween(book.y, 8, height - 8);
+      }
+    }
+  }
+
+  // One force pulls each book to the layer of its degrees
+  // The other pulls the books to the middle
+  // https://d3js.org/d3-force/position
+  let layerForce = d3.forceX(findLayerPosition);
+  let middleForce = d3.forceY(height / 2);
+
+  if (isTall) {
+    layerForce = d3.forceY(findLayerPosition);
+    middleForce = d3.forceX(width / 2);
+  }
+
+  layerForce.strength(1);
+  middleForce.strength(0.05);
+  forceGraph.d3Force("layer", layerForce);
+  forceGraph.d3Force("middle", middleForce);
+  forceGraph.d3Force("screen", keepBooksOnScreen);
+
+  // Pushes the books apart
+  // https://d3js.org/d3-force/many-body
+  const repulsion = Math.min(
+    300,
+    (0.035 * shorterSide ** 2) / shortestPaths.books.length,
+  );
+  forceGraph.d3Force("charge").strength(-repulsion);
+
+  // Pulls connected books together like a spring
+  // https://d3js.org/d3-force/link
+  forceGraph.d3Force("link").distance(distanceBetweenDegrees);
+
+  forceGraph.width(width);
+  forceGraph.height(height);
+  // This also starts the forces again
   forceGraph.graphData({
     nodes: shortestPaths.books,
     links: shortestPaths.connections,
   });
 }
 
+/**
+ * Keeps a number between two others.
+ *
+ * @param {number} number The number.
+ * @param {number} minimum The smallest it can be.
+ * @param {number} maximum The largest it can be.
+ * @returns {number} The closest number that is allowed.
+ */
+function keepBetween(number, minimum, maximum) {
+  return Math.max(minimum, Math.min(maximum, number));
+}
+
 forceGraph.minZoom(0.5);
 forceGraph.maxZoom(8);
+forceGraph.d3Force("center", null);
+forceGraph.cooldownTicks(300);
 
 // Shows the graph again when its size changes
 const resizeObserver = new ResizeObserver(showWholeGraph);
