@@ -2,6 +2,12 @@
 
 Find the shortest path between any two books through the books that Goodreads readers found similar.
 
+## Data
+
+This project uses data from the [UCSD Goodreads Book Graph dataset](https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html), specifically the _Detailed book graph_ (`goodreads_books.json.gz`).
+
+To fit the data for this use-case I made `scripts/process_goodreads_books.py` whch merges the editions of each book, removes the books without similar books, and splits the rest into files that are small enough for GitHub. That leaves about 582,000 books.
+
 ## The Connections
 
 All book connections are subjective. They are based on what Goodreads users considered similar books. The resulting network is messy, but I think it is a fun way to find new books given two books you liked.
