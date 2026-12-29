@@ -8,6 +8,10 @@ import { chooseShortestPathThroughBook } from "./find-shortest-paths.js";
 
 const NARROWEST_WIDTH_FROM_LEFT_TO_RIGHT = 600;
 
+// How close a click or tap has to be to a book in pixels
+// https://gist.github.com/vijithassar/405130b3efe978d005c0ce6516da670c
+const MAXIMUM_CLICK_DISTANCE = 30;
+
 const graphElement = document.querySelector("#shortestPathsGraph");
 const forceGraph = new ForceGraph(graphElement);
 let shortestPaths = { degrees: 0, books: [], connections: [] };
@@ -274,6 +278,47 @@ function placeTitles() {
   }
 }
 
+/**
+ * Changes the black path to go through the book that is closest to the click.
+ *
+ * Connected Papers also highlights the shortest path to the dot picked.
+ * https://www.connectedpapers.com
+ *
+ * @param {PointerEvent} event Where the mouse or finger is.
+ */
+function clickBook(event) {
+  // A title opens Goodreads instead
+  if (event.target.closest("a")) {
+    return;
+  }
+
+  const graphPosition = graphElement.getBoundingClientRect();
+  // https://github.com/vasturiano/force-graph#utility
+  const { x, y } = forceGraph.screen2GraphCoords(
+    event.clientX - graphPosition.x,
+    event.clientY - graphPosition.y,
+  );
+  let closestBook;
+  let closestDistance = MAXIMUM_CLICK_DISTANCE;
+
+  for (const book of shortestPaths.books) {
+    const distance = Math.hypot(book.x - x, book.y - y);
+
+    if (distance < closestDistance) {
+      closestBook = book;
+      closestDistance = distance;
+    }
+  }
+
+  if (closestBook) {
+    chosenPath = chooseShortestPathThroughBook(
+      closestBook,
+      shortestPaths.connections,
+    );
+    positionBooks();
+  }
+}
+
 forceGraph.minZoom(0.5);
 forceGraph.maxZoom(8);
 forceGraph.d3Force("center", null);
@@ -283,6 +328,7 @@ forceGraph.nodeVal(chooseBookSize);
 forceGraph.linkColor(chooseConnectionColor);
 forceGraph.linkWidth(chooseConnectionWidth);
 forceGraph.onRenderFramePost(placeTitles);
+graphElement.addEventListener("click", clickBook);
 
 // Shows the graph again when its size changes
 const resizeObserver = new ResizeObserver(showWholeGraph);

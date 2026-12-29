@@ -19,6 +19,8 @@ const startBookTitle = document.querySelector("#startBookTitle");
 const endBookTitle = document.querySelector("#endBookTitle");
 const aboutButton = document.querySelector("#aboutButton");
 const aboutDialog = document.querySelector("#aboutDialog");
+const instructionsButton = document.querySelector("#instructionsButton");
+const instructionsDialog = document.querySelector("#instructionsDialog");
 const statusMessage = document.querySelector("#statusMessage");
 const shortestPathsGraph = document.querySelector("#shortestPathsGraph");
 
@@ -113,8 +115,16 @@ function openAboutDialog() {
   aboutDialog.showModal();
 }
 
+/**
+ * Opens the Instructions dialog.
+ */
+function openInstructionsDialog() {
+  instructionsDialog.showModal();
+}
+
 searchForm.addEventListener("submit", connectBooks);
 aboutButton.addEventListener("click", openAboutDialog);
+instructionsButton.addEventListener("click", openInstructionsDialog);
 
 try {
   await loadGoodreadsBooks();

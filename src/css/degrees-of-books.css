@@ -81,6 +81,7 @@
   contain: size;
   isolation: isolate;
   touch-action: none;
+  cursor: pointer;
 }
 
 /* Shows up to three lines of each title */

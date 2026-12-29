@@ -42,6 +42,7 @@
       <h1 class="page-title">
         <a class="page-title-link" href=".">Degrees of Books</a>
       </h1>
+      <button id="instructionsButton">Instructions</button>
       <button id="aboutButton">About</button>
     </header>
 
@@ -93,6 +94,15 @@
         Source:
         <a href="https://github.com/aidan-labs/degrees-of-books">GitHub</a>
       </p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
+
+    <dialog id="instructionsDialog">
+      <p>The black line is one shortest path between the two books.</p>
+      <p>The gray lines are the other shortest paths.</p>
+      <p>Select a gray dot to go through that book.</p>
+      <p>Select a title to open it on Goodreads.</p>
+      <p>Drag to move the graph and scroll or pinch to zoom.</p>
       <form method="dialog"><button>Close</button></form>
     </dialog>
   </body>
