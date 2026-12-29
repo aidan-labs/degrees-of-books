@@ -16,7 +16,8 @@ const loadingMessage = document.querySelector("#loadingMessage");
 const searchForm = document.querySelector("#searchForm");
 const startBookTitle = document.querySelector("#startBookTitle");
 const endBookTitle = document.querySelector("#endBookTitle");
-const statusMessage = document.querySelector("#statusMessage");
+const aboutButton = document.querySelector("#aboutButton");
+const aboutDialog = document.querySelector("#aboutDialog");
 
 /**
  * Shows how many degrees apart the two books are.
@@ -99,7 +100,15 @@ function connectBooks(event) {
   showBooksInWebAddress();
 }
 
+/**
+ * Opens the About dialog.
+ */
+function openAboutDialog() {
+  aboutDialog.showModal();
+}
+
 searchForm.addEventListener("submit", connectBooks);
+aboutButton.addEventListener("click", openAboutDialog);
 
 try {
   await loadGoodreadsBooks();

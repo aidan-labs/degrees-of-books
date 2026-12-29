@@ -32,6 +32,7 @@
       <h1 class="page-title">
         <a class="page-title-link" href=".">Degrees of Books</a>
       </h1>
+      <button id="aboutButton">About</button>
     </header>
 
     <div id="loadingMessage">
@@ -61,5 +62,26 @@
     </form>
 
     <p><output id="statusMessage"></output></p>
+
+    <dialog id="aboutDialog">
+      <p>Two books are connected when Goodreads lists them as similar.</p>
+      <!-- https://www.goodreads.com/blog/show/303-announcing-goodreads-personalized-recommendations -->
+      <p>
+        The connections are completely subjective, because they are based on the
+        books that Goodreads users put on the same shelves.
+      </p>
+      <p>I think this is a fun way to find new books.</p>
+      <p>
+        Data:
+        <a href="https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html">
+          UCSD Book Graph
+        </a>
+      </p>
+      <p>
+        Source:
+        <a href="https://github.com/aidan-labs/degrees-of-books">GitHub</a>
+      </p>
+      <form method="dialog"><button>Close</button></form>
+    </dialog>
   </body>
 </html>
