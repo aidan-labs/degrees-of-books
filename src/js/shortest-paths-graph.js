@@ -25,6 +25,7 @@ export function showShortestPathsGraph(newShortestPaths) {
     shortestPaths.books[0],
     shortestPaths.connections,
   );
+  createTitles();
   showWholeGraph();
 }
 
@@ -41,6 +42,25 @@ function showWholeGraph() {
   // If this is exactly 1 force-graph zooms by itself
   forceGraph.zoom(1.0001);
   forceGraph.centerAt(layout.width / 2, layout.height / 2);
+}
+
+/**
+ * Creates a link to Goodreads for the title of each book.
+ */
+function createTitles() {
+  for (const titleLink of graphElement.querySelectorAll("a")) {
+    titleLink.remove();
+  }
+
+  for (const book of shortestPaths.books) {
+    book.titleLink = document.createElement("a");
+    book.titleLink.className = "book-title";
+    book.titleLink.textContent = book.title;
+    book.titleLink.title = book.title;
+    book.titleLink.href = `https://www.goodreads.com/book/show/${book.bookId}`;
+    book.titleLink.target = "_blank";
+    graphElement.append(book.titleLink);
+  }
 }
 
 /**
@@ -227,6 +247,33 @@ function chooseConnectionWidth(connection) {
   return 1;
 }
 
+/**
+ * Places each title, every time that force-graph draws the books.
+ */
+function placeTitles() {
+  for (const book of shortestPaths.books) {
+    const { x, y } = forceGraph.graph2ScreenCoords(book.x, book.y);
+    const titleStyle = book.titleLink.style;
+    titleStyle.display = "none";
+
+    if (chosenPath.includes(book)) {
+      titleStyle.display = "";
+    }
+
+    if (layout.isTall) {
+      // To the right of the book
+      titleStyle.maxWidth = `${layout.width * 0.6}px`;
+      titleStyle.textAlign = "left";
+      titleStyle.transform = `translate(${x + 12}px, ${y}px) translate(0, -50%)`;
+    } else {
+      // Below the book
+      titleStyle.maxWidth = `${Math.min(layout.distanceBetweenDegrees - 8, 200)}px`;
+      titleStyle.textAlign = "center";
+      titleStyle.transform = `translate(${x}px, ${y + 10}px) translate(-50%, 0)`;
+    }
+  }
+}
+
 forceGraph.minZoom(0.5);
 forceGraph.maxZoom(8);
 forceGraph.d3Force("center", null);
@@ -235,6 +282,7 @@ forceGraph.nodeColor(chooseBookColor);
 forceGraph.nodeVal(chooseBookSize);
 forceGraph.linkColor(chooseConnectionColor);
 forceGraph.linkWidth(chooseConnectionWidth);
+forceGraph.onRenderFramePost(placeTitles);
 
 // Shows the graph again when its size changes
 const resizeObserver = new ResizeObserver(showWholeGraph);

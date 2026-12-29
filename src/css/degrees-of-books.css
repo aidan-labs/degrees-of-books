@@ -82,3 +82,20 @@
   isolation: isolate;
   touch-action: none;
 }
+
+/* Shows up to three lines of each title */
+.book-title {
+  position: absolute;
+  top: 0;
+  left: 0;
+  display: -webkit-box;
+  overflow: hidden;
+  font-size: 0.875rem;
+  line-height: 1.2;
+  text-shadow:
+    0 0 3px white,
+    0 0 3px white,
+    0 0 3px white;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+}
