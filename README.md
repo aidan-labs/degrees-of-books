@@ -2,6 +2,16 @@
 
 Find the shortest path between any two books through the books that Goodreads readers found similar.
 
+## Set Up
+
+From the root of the repository run:
+
+```bash
+python3 -m http.server 8000
+```
+
+Then open <http://localhost:8000>.
+
 ## Data
 
 This project uses data from the [UCSD Goodreads Book Graph dataset](https://cseweb.ucsd.edu/~jmcauley/datasets/goodreads.html), specifically the _Detailed book graph_ (`goodreads_books.json.gz`).

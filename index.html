@@ -1,0 +1,38 @@
+<!doctype html>
+<!-- https://developer.mozilla.org/en-US/docs/MDN/Writing_guidelines/Code_style_guide/HTML -->
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta
+      name="description"
+      content="Find the shortest path between any two books through similar books on Goodreads."
+    />
+    <title>Degrees of Books</title>
+    <link rel="stylesheet" href="src/css/degrees-of-books.css" />
+  </head>
+  <body class="page">
+    <header class="page-header">
+      <h1 class="page-title">
+        <a class="page-title-link" href=".">Degrees of Books</a>
+      </h1>
+    </header>
+
+    <!-- https://developer.mozilla.org/en-US/docs/Web/HTML/Reference/Global_attributes/autocorrect -->
+    <form
+      id="searchForm"
+      class="search-form"
+      autocapitalize="off"
+      autocomplete="off"
+      autocorrect="off"
+      spellcheck="false"
+      writingsuggestions="false"
+    >
+      <label for="startBookTitle">Start book</label>
+      <input id="startBookTitle" class="search-box" type="search" required />
+      <label for="endBookTitle">End book</label>
+      <input id="endBookTitle" class="search-box" type="search" required />
+      <button>Connect</button>
+    </form>
+  </body>
+</html>

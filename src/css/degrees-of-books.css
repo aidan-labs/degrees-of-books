@@ -1,0 +1,36 @@
+/* Fills the screen so that the graph gets the space that is left */
+.page {
+  display: flex;
+  flex-direction: column;
+  min-height: calc(100dvh - 1rem);
+}
+
+/* Puts the buttons across from the title */
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+/* The same size as other titles but smaller on phones to fit the buttons */
+.page-title {
+  margin-right: auto;
+  font-size: min(2rem, 7vw);
+}
+
+/* So it does not look like a link */
+.page-title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.search-form {
+  max-width: 40rem;
+}
+
+/* https://css-tricks.com/16px-or-larger-text-prevents-ios-form-zoom/ */
+.search-box {
+  box-sizing: border-box;
+  width: 100%;
+  font-size: 1rem;
+}
