@@ -38,7 +38,40 @@ function showDegreesApart(startBook, endBook, degrees) {
 }
 
 /**
- * Connects the two books after Connect is clicked.
+ * Shows the two books in the URL.
+ *
+ * https://developer.mozilla.org/en-US/docs/Web/API/URLSearchParams
+ */
+function showBooksInWebAddress() {
+  const webAddressParameters = new URLSearchParams(location.search);
+  const startBook = goodreadsBooks.get(webAddressParameters.get("start"));
+  const endBook = goodreadsBooks.get(webAddressParameters.get("end"));
+
+  if (!startBook || !endBook) {
+    searchForm.reset();
+    document.title = "Degrees of Books";
+    statusMessage.value = `Pick two of ${goodreadsBooks.size.toLocaleString()} books.`;
+    return;
+  }
+
+  startBookTitle.value = startBook.title;
+  endBookTitle.value = endBook.title;
+  document.title = `${startBook.title} → ${endBook.title}`;
+  const shortestPaths = findShortestPaths(startBook, endBook);
+
+  if (!shortestPaths) {
+    statusMessage.value = "No path connects these books.";
+    return;
+  }
+
+  showDegreesApart(startBook, endBook, shortestPaths.degrees);
+}
+
+/**
+ * Puts the two books in the URL after Connect is clicked.
+ *
+ * This way each search has a link that can be shared.
+ * https://developer.mozilla.org/en-US/docs/Web/API/History_API/Working_with_the_History_API
  *
  * @param {SubmitEvent} event What happened in the form.
  */
@@ -58,12 +91,12 @@ function connectBooks(event) {
     return;
   }
 
-  const shortestPaths = findShortestPaths(startBook, endBook);
-  statusMessage.value = "No path connects these books.";
-
-  if (shortestPaths) {
-    showDegreesApart(startBook, endBook, shortestPaths.degrees);
-  }
+  history.pushState(
+    null,
+    "",
+    `?start=${startBook.bookId}&end=${endBook.bookId}`,
+  );
+  showBooksInWebAddress();
 }
 
 searchForm.addEventListener("submit", connectBooks);
@@ -80,4 +113,5 @@ suggestBooksWhileTyping(endBookTitle);
 
 loadingMessage.hidden = true;
 searchForm.hidden = false;
-statusMessage.value = `Pick two of ${goodreadsBooks.size.toLocaleString()} books.`;
+showBooksInWebAddress();
+addEventListener("popstate", showBooksInWebAddress);
